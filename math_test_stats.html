@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тест по математике (1 семестр) — Расширенная статистика</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --selected-bg: #eef2ff;
+      --selected-border: #6366f1;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --correct-text: #166534;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .start-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      max-width: 520px;
+      margin: 40px auto;
+    }
+
+    .start-card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .start-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      margin-bottom: 24px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      border: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .student-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .badge.timer {
+      background: #fef3c7;
+      color: #92400e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.timer.danger {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* Question Cards */
+    .question-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--border);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .q-number {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .topic {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected {
+      background: var(--selected-bg);
+      border-color: var(--selected-border);
+      font-weight: 600;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct-border);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong-border);
+      color: #fff;
+    }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      color: #334155;
+      display: none;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    /* Results & Statistics Dashboard */
+    .results-dashboard {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .results-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-meta h2 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .results-meta p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Chart + Summary Grid */
+    .chart-section {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 28px;
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .chart-section {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .donut-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .donut-percent {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .donut-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .legend-item {
+      background: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .legend-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    /* Table Section */
+    .table-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .table-header-row h3 {
+      font-size: 1.15rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-tag.ok {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+    }
+
+    .status-tag.fail {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+
+    .status-tag.skip {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .rate-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .rate-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rate-fill {
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .rate-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      width: 38px;
+      text-align: right;
+    }
+
+    .footer-submit {
+      text-align: center;
+      margin-top: 28px;
+      background: var(--card);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .footer-submit p {
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .history-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Экран входа -->
+    <div id="start-screen" class="start-card">
+      <h1>Тест по математике (1 семестр)</h1>
+      <p class="start-desc">
+        27 вопросов по всем темам курса. Вопросы и варианты ответов перемешиваются при каждой попытке. Время на выполнение — 40 минут. Количество попыток не ограничено.
+      </p>
+      <div class="form-group">
+        <label for="input-lastname">Фамилия</label>
+        <input type="text" id="input-lastname" placeholder="Например: Иванов" required>
+      </div>
+      <div class="form-group">
+        <label for="input-firstname">Имя</label>
+        <input type="text" id="input-firstname" placeholder="Например: Алексей" required>
+      </div>
+      <div class="form-group">
+        <label for="input-group">Номер группы</label>
+        <input type="text" id="input-group" placeholder="Например: ИС-101" required>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Начать тестирование</button>
+    </div>
+
+    <!-- Основной экран теста -->
+    <div id="quiz-screen" class="hidden">
+      <header>
+        <div class="header-top">
+          <div>
+            <h1 style="font-size: 1.25rem;">Тест по математике (1 семестр)</h1>
+            <div class="student-info" id="header-student-info"></div>
+          </div>
+          <div class="stats">
+            <span class="badge" id="answered-count">Отвечено: 0 / 27</span>
+            <span class="badge timer" id="timer-badge">Осталось: 40:00</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </header>
+
+      <!-- Панель результатов и диаграмма (появляется после завершения) -->
+      <div id="results-dashboard" class="results-dashboard hidden">
+        <div class="results-top">
+          <div class="results-meta">
+            <h2 id="res-title">Результаты попытки</h2>
+            <p id="res-subtitle"></p>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-secondary" onclick="clearStatsHistory()" title="Сбросить накопленную статистику по всем попыткам">Сбросить статистику</button>
+            <button class="btn-primary" style="width: auto;" onclick="restartQuiz()">Пройти тест еще раз</button>
+          </div>
+        </div>
+
+        <!-- Диаграмма и сводные карточки -->
+        <div class="chart-section">
+          <div class="donut-wrapper">
+            <svg viewBox="0 0 120 120" width="180" height="180" style="transform: rotate(-90deg);">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+              <circle id="chart-correct" cx="60" cy="60" r="48" fill="none" stroke="#22c55e" stroke-width="14" stroke-dasharray="0 301.59" stroke-linecap="butt"></circle>
+              <circle id="chart-wrong" cx="60" cy="60" r="48" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="0 301.59" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-percent" id="chart-percent">0%</div>
+              <div class="donut-label">выполнено</div>
+            </div>
+          </div>
+
+          <div class="legend-grid">
+            <div class="legend-item">
+              <div class="legend-header"><span class="dot" style="background: #22c55e;"></span>Правильно</div>
+              <div class="legend-value" id="stat-correct" style="color: #166534;">0</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-header"><span class="dot" style="background: #ef4444;"></span>Неправильно</div>
+              <div class="legend-value" id="stat-wrong" style="color: #991b1b;">0</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-header"><span class="dot" style="background: #94a3b8;"></span>Без ответа</div>
+              <div class="legend-value" id="stat-skipped" style="color: #475569;">0</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-header"><span class="dot" style="background: #4f46e5;"></span>Затрачено времени</div>
+              <div class="legend-value" id="stat-time">00:00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Сводная таблица по всем заданиям -->
+        <div class="table-header-row">
+          <h3>Детальная таблица по всем 27 заданиям</h3>
+          <div class="filter-pills">
+            <button class="pill-btn active" onclick="filterTable('all', this)">Все (27)</button>
+            <button class="pill-btn" onclick="filterTable('correct', this)">Выполнены верно</button>
+            <button class="pill-btn" onclick="filterTable('wrong', this)">С ошибками / пропуском</button>
+            <button class="pill-btn" onclick="filterTable('perfect', this)">Решались всегда верно (100%)</button>
+            <button class="pill-btn" onclick="filterTable('imperfect', this)">Бывали ошибки (&lt;100%)</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Тема билета</th>
+                <th>Статус в этой попытке</th>
+                <th>Ваш ответ</th>
+                <th>Правильный ответ</th>
+                <th>Успешность по всем попыткам</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body"></tbody>
+          </table>
+        </div>
+        <div class="history-note" id="attempts-counter-note"></div>
+      </div>
+
+      <!-- Список карточек вопросов -->
+      <div id="questions-container"></div>
+
+      <!-- Кнопка завершения -->
+      <div id="footer-submit" class="footer-submit">
+        <p>Вы можете изменять выбранные варианты до нажатия кнопки завершения или окончания времени.</p>
+        <button class="btn-primary" style="max-width: 340px;" onclick="finishQuiz(false)">Завершить тест и посмотреть статистику</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseQuestions = [
+      {
+        id: 1,
+        topic: "1. Стереометрия. Аксиомы",
+        q: "Сколько плоскостей можно провести через три точки, не лежащие на одной прямой?",
+        options: ["Бесконечно много", "Ни одной", "Ровно одну", "Две"],
+        correct: 2,
+        exp: "Аксиома: через любые три точки, не лежащие на одной прямой, проходит плоскость, и притом только одна."
+      },
+      {
+        id: 2,
+        topic: "2. Параллельность прямой и плоскости",
+        q: "Какое условие гарантирует, что прямая a, не лежащая в плоскости α, параллельна этой плоскости?",
+        options: [
+          "Прямая a не имеет общих точек с некоторой прямой в плоскости α",
+          "Прямая a параллельна какой-нибудь прямой, лежащей в плоскости α",
+          "Прямая a перпендикулярна некоторой прямой в плоскости α",
+          "Прямая a пересекает плоскость β, параллельную плоскости α"
+        ],
+        correct: 1,
+        exp: "Признак параллельности прямой и плоскости: если прямая, не лежащая в данной плоскости, параллельна какой-нибудь прямой, лежащей в этой плоскости, то она параллельна данной плоскости."
+      },
+      {
+        id: 3,
+        topic: "3. Параллельные прямые. Признак параллельности прямых",
+        q: "Две прямые в пространстве называются параллельными, если они:",
+        options: [
+          "Не пересекаются",
+          "Лежат в одной плоскости и не пересекаются",
+          "Перпендикулярны одной и той же прямой",
+          "Не имеют общих точек и лежат в разных плоскостях"
+        ],
+        correct: 1,
+        exp: "По определению параллельные прямые в пространстве обязаны лежать в одной плоскости, иначе они скрещивающиеся."
+      },
+      {
+        id: 4,
+        topic: "4. Перпендикулярность прямой и плоскости",
+        q: "Прямая называется перпендикулярной к плоскости, если она перпендикулярна:",
+        options: [
+          "Двум параллельным прямым, лежащим в этой плоскости",
+          "Любой прямой, лежащей в этой плоскости",
+          "Хотя бы одной прямой, лежащей в этой плоскости",
+          "Линии пересечения этой плоскости с другой плоскостью"
+        ],
+        correct: 1,
+        exp: "По определению прямая перпендикулярна плоскости, если она перпендикулярна к любой прямой, лежащей в этой плоскости."
+      },
+      {
+        id: 5,
+        topic: "5. Перпендикулярные прямые",
+        q: "Какие две прямые в пространстве называются перпендикулярными?",
+        options: [
+          "Только те, которые пересекаются под углом 90°",
+          "Любые прямые, угол между которыми равен 90° (включая скрещивающиеся)",
+          "Только те, которые лежат в одной плоскости и не имеют общих точек",
+          "Любые скрещивающиеся прямые"
+        ],
+        correct: 1,
+        exp: "В стереометрии перпендикулярными называют любые две прямые, угол между которыми равен 90° — они могут как пересекаться, так и быть скрещивающимися."
+      },
+      {
+        id: 6,
+        topic: "6. Скрещивающиеся прямые. Признак скрещивающихся прямых",
+        q: "Прямая a лежит в плоскости α, а прямая b пересекает эту плоскость в точке M. При каком условии прямые a и b являются скрещивающимися?",
+        options: [
+          "Точка M лежит на прямой a",
+          "Прямые a и b не имеют общих точек и лежат в одной плоскости",
+          "Точка M не лежит на прямой a",
+          "Прямая b перпендикулярна плоскости α"
+        ],
+        correct: 2,
+        exp: "Признак скрещивающихся прямых: если одна из двух прямых лежит в некоторой плоскости, а другая прямая пересекает эту плоскость в точке, не лежащей на первой прямой, то эти прямые скрещивающиеся."
+      },
+      {
+        id: 7,
+        topic: "7. Перпендикулярные плоскости. Признак",
+        q: "Если одна из двух плоскостей проходит через прямую, перпендикулярную к другой плоскости, то такие плоскости:",
+        options: ["Параллельны", "Перпендикулярны", "Совпадают", "Пересекаются под углом 45°"],
+        correct: 1,
+        exp: "Это точная формулировка признака перпендикулярности двух плоскостей."
+      },
+      {
+        id: 8,
+        topic: "8. Векторы. Сложение векторов. Действия с векторами",
+        q: "Чему равна сумма векторов AB + BC + CD?",
+        options: ["Вектору DA", "Вектору AD", "Вектору AC", "Нулевому вектору"],
+        correct: 1,
+        exp: "По правилу многоугольника начало первого вектора (A) соединяется с концом последнего (D) — получается вектор AD."
+      },
+      {
+        id: 9,
+        topic: "9. Скалярное произведение векторов",
+        q: "Чему равно скалярное произведение двух ненулевых перпендикулярных векторов?",
+        options: ["1", "-1", "0", "Произведению их длин"],
+        correct: 2,
+        exp: "Скалярное произведение равно произведению длин на косинус угла между ними. Так как cos 90° = 0, произведение равно 0."
+      },
+      {
+        id: 10,
+        topic: "10. Натуральные, целые, рациональные числа",
+        q: "Какое из следующих утверждений является верным?",
+        options: [
+          "Любое целое число является натуральным",
+          "Ноль — это натуральное число",
+          "Любое целое число является рациональным",
+          "Бесконечная непериодическая дробь является рациональным числом"
+        ],
+        correct: 2,
+        exp: "Любое целое число n можно представить в виде дроби n/1, поэтому множество целых чисел входит в множество рациональных."
+      },
+      {
+        id: 11,
+        topic: "11. Иррациональные и действительные числа",
+        q: "Какое из перечисленных чисел является иррациональным?",
+        options: ["√16", "0,(3)", "π", "-7/9"],
+        correct: 2,
+        exp: "Число π — бесконечная непериодическая десятичная дробь, поэтому оно иррациональное. Остальные числа рациональные."
+      },
+      {
+        id: 12,
+        topic: "12. Степень с целым показателем, свойства степени",
+        q: "Чему равно выражение (a⁻²)³ · a⁸ при a ≠ 0?",
+        options: ["a¹⁴", "a²", "a⁻¹⁴", "a⁻⁴⁸"],
+        correct: 1,
+        exp: "При возведении степени в степень показатели перемножаются: (a⁻²)³ = a⁻⁶. При умножении степеней складываются: a⁻⁶ · a⁸ = a²."
+      },
+      {
+        id: 13,
+        topic: "13. Арифметический корень натуральной степени. Свойства",
+        q: "Чему равно значение выражения √((-5)⁴)?",
+        options: ["-5", "5", "±5", "25"],
+        correct: 3,
+        exp: "(-5)⁴ = 625, а арифметический квадратный корень √625 = 25."
+      },
+      {
+        id: 14,
+        topic: "14. Степень с рациональным показателем. Свойства",
+        q: "Как можно представить выражение a^(3/5) (при a > 0) в виде корня?",
+        options: [
+          "Корень 3-й степени из a⁵",
+          "Корень 5-й степени из a³",
+          "3 / √a",
+          "3√a"
+        ],
+        correct: 1,
+        exp: "Знаменатель дробного показателя (5) идет в показатель корня, а числитель (3) — в степень подкоренного выражения."
+      },
+      {
+        id: 15,
+        topic: "15. Четность, нечетность функции. График",
+        q: "Относительно чего симметричен график любой нечетной функции?",
+        options: [
+          "Относительно оси Ox",
+          "Относительно оси Oy",
+          "Относительно начала координат — точки (0; 0)",
+          "Относительно прямой y = x"
+        ],
+        correct: 2,
+        exp: "График четной функции симметричен относительно оси ординат Oy, а нечетной — относительно начала координат (0; 0)."
+      },
+      {
+        id: 16,
+        topic: "16. Степенная функция с целым положительным показателем",
+        q: "Какими свойствами обладает функция y = x⁴?",
+        options: [
+          "Возрастает на всей числовой прямой, нечетная",
+          "Убывает при x ≤ 0, возрастает при x ≥ 0, четная",
+          "Убывает на всей числовой прямой, четная",
+          "Возрастает при x ≥ 0, нечетная"
+        ],
+        correct: 1,
+        exp: "Функция y = x⁴ четная (так как (-x)⁴ = x⁴), ее график напоминает параболу: убывает до нуля и возрастает после нуля."
+      },
+      {
+        id: 17,
+        topic: "17. Степенная функция с целым отрицательным показателем",
+        q: "Какова область определения функции y = x⁻³?",
+        options: [
+          "Все действительные числа (x ∈ R)",
+          "Только положительные числа (x > 0)",
+          "Все числа, кроме нуля (x ≠ 0)",
+          "Неотрицательные числа (x ≥ 0)"
+        ],
+        correct: 2,
+        exp: "x⁻³ = 1 / x³. Так как на ноль делить нельзя, x ≠ 0."
+      },
+      {
+        id: 18,
+        topic: "18. Степенная функция с нецелым показателем",
+        q: "Через какую точку всегда проходит график функции y = x^α при любом нецелом положительном показателе α?",
+        options: ["(0; 1)", "(1; 0)", "(1; 1)", "(-1; -1)"],
+        correct: 2,
+        exp: "Единица в любой степени равна единице (1^α = 1), поэтому точка (1; 1) всегда принадлежит графику."
+      },
+      {
+        id: 19,
+        topic: "19. Решение иррациональных уравнений",
+        q: "Найдите корень уравнения √(2x - 1) = 3.",
+        options: ["2", "4", "5", "-4"],
+        correct: 2,
+        exp: "Возводим обе части в квадрат: 2x - 1 = 9 ⇒ 2x = 10 ⇒ x = 5."
+      },
+      {
+        id: 20,
+        topic: "20. Показательная функция, ее свойства и график",
+        q: "При каком значении основания a показательная функция y = a^x является убывающей?",
+        options: ["a > 1", "0 < a < 1", "a < 0", "a = 1"],
+        correct: 1,
+        exp: "Показательная функция убывает, когда основание больше нуля, но меньше единицы (0 < a < 1)."
+      },
+      {
+        id: 21,
+        topic: "21. Решение показательных уравнений",
+        q: "Решите уравнение 3^(x - 2) = 27.",
+        options: ["1", "5", "11", "3"],
+        correct: 1,
+        exp: "Представим 27 как 3³: 3^(x - 2) = 3³ ⇒ x - 2 = 3 ⇒ x = 5."
+      },
+      {
+        id: 22,
+        topic: "22. Решение показательных неравенств",
+        q: "Решите неравенство (0,5)^x > 0,25.",
+        options: ["x > 2", "x < 2", "x > 0,5", "x < -2"],
+        correct: 1,
+        exp: "(0,5)^x > (0,5)². Так как основание 0,5 < 1, при переходе к показателям знак неравенства меняется на противоположный: x < 2."
+      },
+      {
+        id: 23,
+        topic: "23. Логарифмы. Основное логарифмическое тождество",
+        q: "Чему равно значение выражения 5^(log₅ 7 + 1)?",
+        options: ["8", "35", "12", "7"],
+        correct: 1,
+        exp: "5^(log₅ 7 + 1) = 5^(log₅ 7) · 5¹ = 7 · 5 = 35."
+      },
+      {
+        id: 24,
+        topic: "24. Свойства логарифмов. Десятичные и натуральные логарифмы",
+        q: "Чему равна сумма lg 20 + lg 5?",
+        options: ["25", "2", "100", "1"],
+        correct: 1,
+        exp: "Сумма логарифмов с одинаковым основанием равна логарифму произведения: lg(20 · 5) = lg 100 = 2."
+      },
+      {
+        id: 25,
+        topic: "25. Логарифмическая функция, ее свойства и график",
+        q: "Какова область определения логарифмической функции y = log_a x (a > 0, a ≠ 1)?",
+        options: ["x ∈ R", "x ≥ 0", "x > 0", "x ≠ 0"],
+        correct: 2,
+        exp: "Выражение под знаком логарифма (аргумент) всегда должно быть строго больше нуля: x > 0."
+      },
+      {
+        id: 26,
+        topic: "26. Решение логарифмических уравнений",
+        q: "Найдите корень уравнения log₂(x + 3) = 4.",
+        options: ["5", "13", "19", "11"],
+        correct: 1,
+        exp: "По определению логарифма: x + 3 = 2⁴ ⇒ x + 3 = 16 ⇒ x = 13."
+      },
+      {
+        id: 27,
+        topic: "27. Решение логарифмических неравенств",
+        q: "Решите неравенство log₃ x < 2.",
+        options: ["x < 9", "0 < x < 9", "x > 9", "0 < x < 6"],
+        correct: 1,
+        exp: "Так как основание 3 > 1, получаем x < 3², то есть x < 9. С учетом ОДЗ (x > 0) ответ: 0 < x < 9."
+      }
+    ];
+
+    const letters = ["А", "Б", "В", "Г"];
+    const TOTAL_TIME_SEC = 40 * 60;
+    const STORAGE_KEY = "math_sem1_global_stats_v1";
+
+    let studentData = { lastName: "", firstName: "", group: "" };
+    let activeQuestions = [];
+    let userSelections = {};
+    let timerInterval = null;
+    let timeLeft = TOTAL_TIME_SEC;
+    let isFinished = false;
+    let lastTableRows = [];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareShuffledQuestions() {
+      const shuffledQs = shuffleArray(baseQuestions);
+      return shuffledQs.map((qObj) => {
+        const indexedOptions = qObj.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === qObj.correct
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        const newCorrectIdx = shuffledOptions.findIndex((o) => o.isCorrect);
+        return {
+          ...qObj,
+          shuffledOptions: shuffledOptions.map((o) => o.text),
+          shuffledCorrect: newCorrectIdx
+        };
+      });
+    }
+
+    function startQuiz() {
+      const ln = document.getElementById("input-lastname").value.trim();
+      const fn = document.getElementById("input-firstname").value.trim();
+      const gr = document.getElementById("input-group").value.trim();
+
+      if (!ln || !fn || !gr) {
+        alert("Пожалуйста, заполните фамилию, имя и номер группы.");
+        return;
+      }
+
+      studentData = { lastName: ln, firstName: fn, group: gr };
+      document.getElementById("header-student-info").textContent = `${ln} ${fn} • Группа: ${gr}`;
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      initAttempt();
+    }
+
+    function initAttempt() {
+      isFinished = false;
+      userSelections = {};
+      timeLeft = TOTAL_TIME_SEC;
+      activeQuestions = prepareShuffledQuestions();
+
+      document.getElementById("results-dashboard").classList.add("hidden");
+      document.getElementById("footer-submit").classList.remove("hidden");
+      document.getElementById("timer-badge").classList.remove("danger");
+
+      updateProgressUI();
+      renderQuestions();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      activeQuestions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `q-card-${item.id}`;
+
+        const optionsHtml = item.shuffledOptions
+          .map(
+            (optText, optIdx) => `
+            <button class="option-btn" id="opt-${item.id}-${optIdx}" onclick="selectOption(${item.id}, ${optIdx})">
+              <span class="option-letter">${letters[optIdx]}</span>
+              <span>${optText}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="q-number">Вопрос ${index + 1} из ${activeQuestions.length}</span>
+            <span class="topic">${item.topic}</span>
+          </div>
+          <div class="question-text">${item.q}</div>
+          <div class="options">${optionsHtml}</div>
+          <div class="explanation" id="exp-${item.id}">
+            <strong>Пояснение:</strong> ${item.exp}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qId, optIdx) {
+      if (isFinished) return;
+      userSelections[qId] = optIdx;
+
+      const qObj = activeQuestions.find((q) => q.id === qId);
+      qObj.shuffledOptions.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-${qId}-${idx}`);
+        if (idx === optIdx) {
+          btn.classList.add("selected");
+        } else {
+          btn.classList.remove("selected");
+        }
+      });
+
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const count = Object.keys(userSelections).length;
+      document.getElementById("answered-count").textContent = `Отвечено: ${count} / ${activeQuestions.length}`;
+      document.getElementById("progress-fill").style.width = `${(count / activeQuestions.length) * 100}%`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      renderTimer();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        renderTimer();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finishQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function renderTimer() {
+      const mins = Math.floor(Math.max(0, timeLeft) / 60);
+      const secs = Math.max(0, timeLeft) % 60;
+      const badge = document.getElementById("timer-badge");
+      badge.textContent = `Осталось: ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      if (timeLeft <= 180) {
+        badge.classList.add("danger");
+      }
+    }
+
+    function getGlobalStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { totalAttempts: 0, byQuestion: {} };
+    }
+
+    function saveGlobalStats(stats) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (e) {}
+    }
+
+    function clearStatsHistory() {
+      if (confirm("Сбросить накопленную статистику прохождений по всем попыткам?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        alert("История статистики очищена. Новые данные начнут собираться со следующей попытки.");
+      }
+    }
+
+    function finishQuiz(autoTimeout) {
+      if (isFinished) return;
+      isFinished = true;
+      clearInterval(timerInterval);
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let skippedCount = 0;
+
+      const globalStats = getGlobalStats();
+      globalStats.totalAttempts += 1;
+
+      // Проверяем ответы в карточках и обновляем накопительную статистику
+      activeQuestions.forEach((qObj) => {
+        const chosenIdx = userSelections[qObj.id];
+        const isCorrect = chosenIdx !== undefined && chosenIdx === qObj.shuffledCorrect;
+
+        if (!globalStats.byQuestion[qObj.id]) {
+          globalStats.byQuestion[qObj.id] = { attempts: 0, correct: 0 };
+        }
+        globalStats.byQuestion[qObj.id].attempts += 1;
+        if (isCorrect) {
+          globalStats.byQuestion[qObj.id].correct += 1;
+        }
+
+        if (chosenIdx === undefined) {
+          skippedCount++;
+        } else if (isCorrect) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+
+        // Подсвечиваем кнопки в карточке
+        qObj.shuffledOptions.forEach((_, idx) => {
+          const btn = document.getElementById(`opt-${qObj.id}-${idx}`);
+          btn.disabled = true;
+          btn.classList.remove("selected");
+          if (idx === qObj.shuffledCorrect) {
+            btn.classList.add("correct");
+          } else if (idx === chosenIdx && !isCorrect) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        document.getElementById(`exp-${qObj.id}`).classList.add("visible");
+      });
+
+      saveGlobalStats(globalStats);
+
+      // Заполняем шапку результатов
+      const total = activeQuestions.length;
+      const percent = Math.round((correctCount / total) * 100);
+      const spentSec = TOTAL_TIME_SEC - Math.max(0, timeLeft);
+      const spentMins = Math.floor(spentSec / 60);
+      const spentRemSecs = spentSec % 60;
+      const spentFormatted = `${String(spentMins).padStart(2, "0")}:${String(spentRemSecs).padStart(2, "0")}`;
+
+      document.getElementById("res-title").textContent = autoTimeout
+        ? `Время вышло! Результат: ${percent}%`
+        : `Тест завершен! Результат: ${percent}%`;
+      document.getElementById("res-subtitle").textContent =
+        `${studentData.lastName} ${studentData.firstName} (группа ${studentData.group}) • Попытка №${globalStats.totalAttempts}`;
+
+      // Обновляем круговую диаграмму
+      const circumference = 2 * Math.PI * 48; // ~301.59
+      const correctLen = (correctCount / total) * circumference;
+      const wrongLen = (wrongCount / total) * circumference;
+
+      const chartCorrect = document.getElementById("chart-correct");
+      const chartWrong = document.getElementById("chart-wrong");
+
+      chartCorrect.setAttribute("stroke-dasharray", `${correctLen} ${circumference}`);
+      chartWrong.setAttribute("stroke-dasharray", `${wrongLen} ${circumference}`);
+      chartWrong.setAttribute("stroke-dashoffset", `-${correctLen}`);
+
+      document.getElementById("chart-percent").textContent = `${percent}%`;
+      document.getElementById("stat-correct").textContent = `${correctCount} из ${total}`;
+      document.getElementById("stat-wrong").textContent = `${wrongCount}`;
+      document.getElementById("stat-skipped").textContent = `${skippedCount}`;
+      document.getElementById("stat-time").textContent = spentFormatted;
+
+      // Формируем строки таблицы по порядку билетов (1..27)
+      lastTableRows = baseQuestions.map((baseQ) => {
+        const activeQ = activeQuestions.find((aq) => aq.id === baseQ.id);
+        const chosenIdx = userSelections[baseQ.id];
+        const isSkipped = chosenIdx === undefined;
+        const isCorrect = !isSkipped && chosenIdx === activeQ.shuffledCorrect;
+
+        const qStat = globalStats.byQuestion[baseQ.id] || { attempts: 1, correct: isCorrect ? 1 : 0 };
+        const successRate = Math.round((qStat.correct / qStat.attempts) * 100);
+
+        return {
+          id: baseQ.id,
+          topic: baseQ.topic,
+          status: isSkipped ? "skip" : isCorrect ? "ok" : "fail",
+          userAnswerText: isSkipped ? "Нет ответа" : activeQ.shuffledOptions[chosenIdx],
+          correctAnswerText: activeQ.shuffledOptions[activeQ.shuffledCorrect],
+          attempts: qStat.attempts,
+          correctTotal: qStat.correct,
+          successRate
+        };
+      });
+
+      document.getElementById("attempts-counter-note").textContent =
+        `Статистика в правом столбце рассчитана на основе всех завершенных попыток на этом устройстве (всего попыток: ${globalStats.totalAttempts}).`;
+
+      renderSummaryTable("all");
+
+      // Сбрасываем активную кнопку фильтра
+      document.querySelectorAll(".pill-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === 0);
+      });
+
+      document.getElementById("footer-submit").classList.add("hidden");
+      document.getElementById("results-dashboard").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSummaryTable(filterType) {
+      const tbody = document.getElementById("summary-table-body");
+      tbody.innerHTML = "";
+
+      const filtered = lastTableRows.filter((row) => {
+        if (filterType === "correct") return row.status === "ok";
+        if (filterType === "wrong") return row.status === "fail" || row.status === "skip";
+        if (filterType === "perfect") return row.successRate === 100;
+        if (filterType === "imperfect") return row.successRate < 100;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--muted); padding: 20px;">Нет заданий, подходящих под выбранный фильтр.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const statusBadge =
+          row.status === "ok"
+            ? `<span class="status-tag ok">Правильно</span>`
+            : row.status === "fail"
+            ? `<span class="status-tag fail">Ошибка</span>`
+            : `<span class="status-tag skip">Пропущено</span>`;
+
+        const barColor = row.successRate === 100 ? "#22c55e" : row.successRate >= 50 ? "#f59e0b" : "#ef4444";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${row.id}</strong></td>
+          <td>${row.topic.replace(/^\d+\.\s*/, "")}</td>
+          <td>${statusBadge}</td>
+          <td>${row.userAnswerText}</td>
+          <td><strong>${row.correctAnswerText}</strong></td>
+          <td>
+            <div class="rate-bar-wrap">
+              <div class="rate-bar">
+                <div class="rate-fill" style="width: ${row.successRate}%; background: ${barColor};"></div>
+              </div>
+              <span class="rate-text">${row.successRate}%</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--muted); margin-top: 2px;">${row.correctTotal} из ${row.attempts} раз</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterTable(filterType, btn) {
+      document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSummaryTable(filterType);
+    }
+
+    function restartQuiz() {
+      initAttempt();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
